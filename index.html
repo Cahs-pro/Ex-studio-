@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title data-lang-key="pageTitle">EX Studio - reduce image size</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="Ex.png">
+    <meta name="google-site-verification" content="OxVmAwNwGvTtiXFlyDPJkBYwSuzNS9LnVUw7-3uB5MI"/>
+    <meta name="description" content="EX Studio – Breathe into your phone, switch to Ex studio">
+    <meta name="keywords" content="EX Studio, module design, viewer, converter, gallery, profile module, neon UI, digital experience, Azerbaijan design studio, interactive interface, EX Studio modules, reduce image size, ex format">
+    <link rel="canonical" href="https://ex-studio.netlify.app">
+    <meta property="og:title" content="EX Studio – Breathe into your phone, switch to Ex studio">
+    <meta property="og:description" content="Breathe life into your device with EX Studio">
+    <meta property="og:url" content="https://ex-studio.netlify.app">
+    <meta property="og:image" content="https://ex-studio.netlify.app/assets/exstudio-preview.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="EX Studio – Breathe into your phone, switch to Ex studio">
+    <meta name="twitter:description" content="Breathe life into your device with EX Studio">
+    <meta name="twitter:image" content="https://ex-studio.netlify.app/assets/exstudio-preview.png">
+    <link rel="manifest" href="manifest.json">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5715416180321277"
+     crossorigin="anonymous"></script>
+    
+    <style>
+        .sidebar ul li button,
+        .topbar .profile-icon,
+        .modal-close {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+        }
+        .sidebar ul li button {
+            padding: 10px 15px;
+            display: block;
+        }
+        .sidebar ul li button:hover {
+             background-color: var(--sidebar-hover-bg, #444);
+        }
+        .topbar .profile-icon {
+            display: inline-block;
+            width: auto;
+        }
+        .modal-close {
+            width: auto;
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .converter-options {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+    
+    <script>
+      (function() {
+        try {
+          let theme = localStorage.getItem('theme');
+          if (!theme) {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.dataset.theme = theme;
+        } catch (e) { }
+      })();
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-storage-compat.js"></script>
+   
+    <script>
+        (function() {
+            try {
+                const path = window.location.pathname || '';
+                if (path.toLowerCase().endsWith('/index.html') || path.toLowerCase() === 'index.html') {
+                    const search = window.location.search || '';
+                    const hash = window.location.hash || '';
+                    history.replaceState(null, '', '/' + (search || '') + (hash || ''));
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <meta name="theme-color" content="#00ffe0">
+</head>
+<body oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
+    
+    <div id="mobileOverlay" class="mobile-overlay hidden"></div>
+    <div class="sidebar">
+        <h2>EX Studio</h2>
+        <ul>
+            <li><button onclick="showZone('converterZone')" data-lang-key="navConverter">🛠️ Converter</button></li>
+            <li><button onclick="showZone('galleryZone')" data-lang-key="navGallery">📸 Gallery</button></li>
+            <li><button onclick="showZone('profileZone')" data-lang-key="navProfile">👤 Profile</button></li>
+            <li><button onclick="showZone('feedbackZone')" data-lang-key="navFeedback">📧 Feedback</button></li>
+        </ul>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5715416180321277"
+            crossorigin="anonymous"></script>
+        <ins class="adsbygoogle"
+            style="display:block; text-align:center;"
+            data-ad-layout="in-article"
+            data-ad-format="fluid"
+            data-ad-client="ca-pub-5715416180321277"
+            data-ad-slot="4206200243"></ins>
+        <script>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        </div>
+    </div>
+    
+    <div class="topbar">
+        <button id="hamburgerBtn" class="hamburger-btn" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="topbar-right">
+            <div class="theme-switcher">
+                <button id="themeToggleBtn" aria-label="Toggle dark/light mode">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon">🌙</span>
+                </button>
+            </div>
+            
+            <div class="lang-switcher-container">
+                <button id="langSwitcherBtn" class="topbar-icon-btn" aria-label="Select language">
+                    🌐
+                </button>
+                <div id="langMenu" class="lang-menu hidden">
+                    <button onclick="setLanguage('en')" data-lang="en"><span>EN</span> English</button>
+                    <button onclick="setLanguage('az')" data-lang="az"><span>AZ</span> Azərbaycan</button>
+                    <button onclick="setLanguage('ru')" data-lang="ru"><span>RU</span> Русский</button>
+                    <button onclick="setLanguage('de')" data-lang="de"><span>DE</span> Deutsch</button>
+                    <button onclick="setLanguage('zh')" data-lang="zh"><span>ZH</span> 中文</button>
+                </div>
+            </div>
+            <button class="profile-icon" onclick="toggleProfileMenu()" aria-label="Profile Menu">
+                <img id="profileAvatar" src="default.png" alt="Profile">
+            </button>
+            <div id="profileMenu" class="profile-menu hidden">
+                <button onclick="googleLogin()" data-lang-key="btnLogin">Login</button>
+                <button onclick="logout()" data-lang-key="btnLogout">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <main class="main-content">
+        <div id="converterZone" class="zone">
+            <h2 data-lang-key="converterTitle">Convert Image to EX</h2>
+
+            <label for="pngInput" data-lang-key="converterFileLabel" class="profile-input-label">Select Image(s):</label>
+            
+            <input type="file" id="pngInput" accept=".png,.jpg,.jpeg,.ex,image/webp" multiple>
+
+            <label for="outputFormatSelect" class="profile-input-label" data-lang-key="converterFormat">Output Format:</label>
+            <select id="outputFormatSelect" class="styled-select">
+                <option value="image/webp" data-lang-key="converterFormatWebP">EX (.ex / webp)</option>
+                <option value="image/jpeg" data-lang-key="converterFormatJPEG">JPEG (.jpg)</option>
+                <option value="image/png" data-lang-key="converterFormatPNG">PNG (Lossless)</option>
+            </select>
+        <div class="editor-container">
+            <h3 data-lang-key="editorTitle" style="color:var(--accent-primary); margin-top:0;">🎨 Editor & Preview</h3>
+            
+            <div class="editor-preview-box">
+                <p class="preview-label" data-lang-key="editorPreviewLabel">Live Preview</p>
+                <canvas id="editorPreviewCanvas"></canvas>
+            </div>
+
+            <div class="editor-controls">
+                <h4 data-lang-key="editorSettings" style="margin: 10px 0; color: var(--text-secondary);">Settings</h4>
+                
+                <div class="editor-row">
+                    <div style="flex:2;">
+                        <label for="editorFilter" class="profile-input-label" data-lang-key="editorFilter">Filter:</label>
+                        <select id="editorFilter" class="styled-select" onchange="updateEditorPreview()">
+                            <option value="none" data-lang-key="editorFilterNone">Normal</option>
+                            <option value="grayscale(100%)" data-lang-key="editorFilterGray">Grayscale</option>
+                            <option value="sepia(100%)" data-lang-key="editorFilterSepia">Sepia</option>
+                            <option value="contrast(150%)" data-lang-key="editorFilterContrast">High Contrast</option>
+                            <option value="blur(3px)" data-lang-key="editorFilterBlur">Blur</option>
+                            <option value="brightness(130%)" data-lang-key="editorFilterBrightness">Brightness</option>
+                            <option value="invert(100%)" data-lang-key="editorFilterInvert">Invert</option>
+                            <option value="saturate(200%)" data-lang-key="editorFilterSaturate">Saturate</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="editor-row">
+                    <div style="flex:2;">
+                        <label for="editorWatermark" class="profile-input-label" data-lang-key="editorWatermarkText">Watermark Text:</label>
+                        <input type="text" id="editorWatermark" class="async-modal-input" style="margin-bottom:0;" data-lang-key="editorWatermarkPlaceholder" placeholder="e.g. EX Studio" oninput="updateEditorPreview()">
+                    </div>
+                    <div style="flex:1;">
+                        <label for="editorColor" class="profile-input-label" data-lang-key="editorWatermarkColor">Color:</label>
+                        <input type="color" id="editorColor" value="#ffffff" style="width:100%; height:45px; border:none; background:none; cursor:pointer;" oninput="updateEditorPreview()">
+                    </div>
+                </div>
+
+                <div class="editor-row" style="margin-top:10px;">
+                    <div style="flex:1;">
+                        <label for="editorFontSize" class="profile-input-label" data-lang-key="editorWatermarkSize">Size:</label>
+                        <input type="number" id="editorFontSize" class="async-modal-input" value="40" min="10" max="200" style="margin-bottom:0;" oninput="updateEditorPreview()">
+                    </div>
+                    <div style="flex:1;">
+                        <label for="editorFontFamily" class="profile-input-label" data-lang-key="editorWatermarkFont">Font:</label>
+                        <select id="editorFontFamily" class="styled-select" onchange="updateEditorPreview()" style="margin-bottom:0;">
+                            <option value="Segoe UI, sans-serif">Segoe UI</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="Times New Roman, serif">Times New Roman</option>
+                            <option value="Courier New, monospace">Courier New</option>
+                            <option value="cursive">Cursive</option>
+                            <option value="Impact, sans-serif">Impact</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <div class="converter-resize-options">
+                <div>
+                    <label for="converterWidth" class="profile-input-label" data-lang-key="converterWidth">Width (optional):</label>
+                    <input type="number" id="converterWidth" placeholder="e.g., 1024">
+                </div>
+                <div>
+                    <label for="converterHeight" class="profile-input-label" data-lang-key="converterHeight">Height (optional):</label>
+                    <input type="number" id="converterHeight" placeholder="e.g., 768">
+                </div>
+            </div>
+            <div class="converter-quality">
+                <label for="qualitySlider" class="profile-input-label" data-lang-key="converterQuality">Quality:</label>
+                <input type="range" id="qualitySlider" min="0.1" max="1.0" value="0.8" step="0.05">
+                <span id="qualityValueDisplay">80%</span>
+            </div>
+            
+            <button id="convertButton" onclick="triggerConversion()" data-lang-key="converterButton">Convert</button>
+
+            <div id="converterLoading" class="loading-indicator hidden">
+                <span></span> <p data-lang-key="converterConverting">Converting...</p>
+            </div>
+            
+            <div class="converter-options" style="margin-top: 10px;">
+                <input type="checkbox" id="converterAddToGallery" checked>
+                <label for="converterAddToGallery" data-lang-key="converterAddToGallery">Add to gallery after conversion</label>
+            </div>
+            <div class="converter-options" style="margin-top: 5px;">
+                <input type="checkbox" id="converterPreserveAspect" checked>
+                <label for="converterPreserveAspect" data-lang-key="converterPreserveAspect">Preserve aspect ratio</label>
+            </div>
+            <canvas id="hiddenCanvas"></canvas>
+                    <div class="ad-container content-ad">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5715416180321277"
+            crossorigin="anonymous"></script>
+        <!-- Ad 1 -->
+        <ins class="adsbygoogle"
+            style="display:block"
+            data-ad-client="ca-pub-5715416180321277"
+            data-ad-slot="3236076962"
+            data-ad-format="auto"
+            data-full-width-responsive="true"></ins>
+        <script>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+        </div>
+        </div>
+
+        
+        <div id="galleryZone" class="zone">
+            <h2 data-lang-key="galleryTitle">📸 EX Gallery</h2>
+
+            <div class="gallery-controls">
+                <div class="gallery-upload-actions">
+                    <label for="galleryUpload" class="profile-input-label" style="margin-bottom: 10px; display:block;" data-lang-key="galleryUploadLabel">Select Images (or Drag & Drop):</label>
+                    <input type="file" id="galleryUpload" accept="image/*" multiple>
+                    <button onclick="triggerGalleryUpload()" data-lang-key="galleryUploadButton">Upload</button>
+                </div>
+                
+                <div class="gallery-filters">
+                    <div>
+                        <label for="gallerySort" class="profile-input-label" data-lang-key="gallerySortLabel">Sort by:</label>
+                        <select id="gallerySort" class="styled-select" onchange="handleGalleryFilterChange(true)">
+                            <option value="newest" data-lang-key="gallerySortDateNew">Date (Newest)</option>
+                            <option value="oldest" data-lang-key="gallerySortDateOld">Date (Oldest)</option>
+                            <option value="name-az" data-lang-key="gallerySortNameAZ">Name (A-Z)</option>
+                            <option value="name-za" data-lang-key="gallerySortNameZA">Name (Z-A)</option>
+                            <option value="size-high" data-lang-key="gallerySortSizeHigh">Size (Largest)</option>
+                            <option value="size-low" data-lang-key="gallerySortSizeLow">Size (Smallest)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="galleryFormatFilter" class="profile-input-label" data-lang-key="galleryFormatLabel">Format:</label>
+                        <select id="galleryFormatFilter" class="styled-select" onchange="handleGalleryFilterChange(true)">
+                            <option value="all" data-lang-key="galleryFormatAll">All Formats</option>
+                            <option value="ex" data-lang-key="galleryFormatEX">EX (.ex)</option>
+                            <option value="jpeg" data-lang-key="galleryFormatJPEG">JPEG (.jpg)</option>
+                            <option value="png" data-lang-key="galleryFormatPNG">PNG (.png)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="gallery-search">
+                    <label for="gallerySearchInput" class="profile-input-label">Axtarış:</label>
+                    <input type="text" id="gallerySearchInput" data-lang-key="gallerySearchPlaceholder" placeholder="Search by name...">
+                </div>
+
+                <div class="gallery-actions">
+                    <button id="gallerySelectBtn" class="gallery-action-btn" onclick="toggleSelectionMode()" data-lang-key="gallerySelect">Select</button>
+                    </div>
+            </div>
+            <div id="galleryPreview"></div>
+            <button id="loadMoreGalleryBtn" class="load-more-btn hidden" onclick="loadUserGallery(auth.currentUser ? auth.currentUser.uid : null)" data-lang-key="loadMore">Load More</button>
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5715416180321277"
+                crossorigin="anonymous"></script>
+            <ins class="adsbygoogle"
+                style="display:block"
+                data-ad-format="autorelaxed"
+                data-ad-client="ca-pub-5715416180321277"
+                data-ad-slot="8827971538"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+            </div>
+        </div>
+        
+        <div id="profileZone" class="zone">
+            <h2 data-lang-key="profileTitle">👤 Profile</h2>
+            <p id="profileName" data-lang-key="profileNotLoggedIn">Not logged in</p>
+            
+            <img id="profilePicPreview" src="default.png" alt="Profile Picture Preview">
+            <label for="profilePicInput" class="profile-input-label" data-lang-key="profileChangePhoto">Change Photo:</label>
+            <input type="file" id="profilePicInput" accept="image/*">
+            
+            <label for="profileDisplayNameInput" class="profile-input-label" data-lang-key="profileDisplayName">Display Name:</label>
+            <input type="text" id="profileDisplayNameInput" data-lang-key="profileDisplayNamePlaceholder" placeholder="Your display name">
+            
+            <label for="profileBioInput" class="profile-input-label" data-lang-key="profileBio">Biography:</label>
+            <textarea id="profileBioInput" data-lang-key="profileBioPlaceholder" placeholder="Tell us about yourself... (max 250 chars)" maxlength="250"></textarea>
+            
+            <button id="saveProfileButton" onclick="saveProfile()" data-lang-key="profileSaveButton">Save Changes</button>
+            
+            <canvas id="avatarCanvas" style="display:none;"></canvas>
+        </div>
+        
+        <div id="feedbackZone" class="zone">
+            <h2 data-lang-key="feedbackTitle">💬 Feedback</h2>
+            <p data-lang-key="feedbackSubtitle">Have a suggestion or found a bug? Tell us!</p>
+            <div class="feedback-form">
+                <textarea id="feedbackText" data-lang-key="feedbackPlaceholder" placeholder="Write your feedback here..."></textarea>
+                <button onclick="submitFeedback()" data-lang-key="feedbackSendButton">Send</button>
+            </div>
+            
+            <div class="feedback-filters">
+                <label for="feedbackSort" class="profile-input-label" data-lang-key="feedbackSortLabel">Sort by:</label>
+                <select id="feedbackSort" class="styled-select" onchange="changeFeedbackSort()">
+                    <option value="newest" data-lang-key="feedbackSortNewest">Newest first</option>
+                    <option value="oldest" data-lang-key="feedbackSortOldest">Oldest first</option>
+                    <option value="mostLiked" data-lang-key="feedbackSortMostLiked">Most liked</option>
+                    <option value="leastLiked" data-lang-key="feedbackSortLeastLiked">Least liked</option>
+                </select>
+            </div>
+            
+            <h3 data-lang-key="feedbackRecent">Recent Feedbacks</h3>
+            <div id="feedbackContainer"></div>
+            <button id="loadMoreFeedbackBtn" class="load-more-btn hidden" onclick="loadFeedback()" data-lang-key="loadMore">Load More</button>
+        </div>
+        <div id="faqZone" class="zone">
+            <h2 data-lang-key="faqTitle">📚 FAQ & Information</h2>
+            
+            <div class="seo-content">
+                <h3 data-lang-key="seoHeading">Why Choose EX Studio?</h3>
+                <p data-lang-key="seoDescription">EX Studio is a powerful client-side image optimization tool designed for speed and privacy. Unlike other converters, we process your images directly in your browser.</p>
+            </div>
+
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span data-lang-key="faqQ1">Is EX Studio free?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-lang-key="faqA1">Yes, EX Studio is completely free to use for personal and commercial purposes.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span data-lang-key="faqQ2">Are my photos uploaded to a server?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-lang-key="faqA2">No. For conversion and editing, EX Studio processes images locally in your browser. Images are only uploaded to the cloud if you explicitly choose to save them to your Gallery Profile.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span data-lang-key="faqQ3">What is the .EX format?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-lang-key="faqA3">The .EX format in our studio is optimized WebP. It offers superior compression compared to JPEG and PNG without losing visible quality.</p>
+                    </div>
+                </div>
+                 <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span data-lang-key="faqQ4">How can I contact support?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p data-lang-key="faqA4">You can use the Feedback section in the sidebar to send us messages or report bugs directly.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="privacyZone" class="zone">
+            <h2 data-lang-key="privacyTitle">🔒 Privacy Policy</h2>
+            <div class="legal-content">
+                <p data-lang-key="privacyIntro">Last updated: 2025</p>
+                <h3 data-lang-key="privacySection1Title">1. Data Collection</h3>
+                <p data-lang-key="privacySection1Text">We prioritize your privacy. EX Studio operates primarily as a client-side tool. We do not automatically collect personal image data unless you use the "Cloud Gallery" feature.</p>
+                
+                <h3 data-lang-key="privacySection2Title">2. Cookies</h3>
+                <p data-lang-key="privacySection2Text">We use local storage to save your preferences (theme, language). Google Analytics and Firebase may use cookies to analyze traffic.</p>
+                
+                <h3 data-lang-key="privacySection3Title">3. Third Party Services</h3>
+                <p data-lang-key="privacySection3Text">We use Firebase (Google) for authentication and Cloudinary for optional gallery storage. Please review their privacy policies.</p>
+            </div>
+        </div>
+
+        <div id="termsZone" class="zone">
+            <h2 data-lang-key="termsTitle">📜 Terms of Service</h2>
+            <div class="legal-content">
+                <p data-lang-key="termsIntro">By using EX Studio, you agree to these terms.</p>
+                
+                <h3 data-lang-key="termsSection1Title">1. Usage License</h3>
+                <p data-lang-key="termsSection1Text">Permission is granted to use EX Studio for personal or commercial image processing. You may not reverse engineer the source code.</p>
+                
+                <h3 data-lang-key="termsSection2Title">2. Disclaimer</h3>
+                <p data-lang-key="termsSection2Text">The software is provided "as is". We are not responsible for any data loss occurring during image conversion.</p>
+                
+                <h3 data-lang-key="termsSection3Title">3. User Conduct</h3>
+                <p data-lang-key="termsSection3Text">You agree not to upload illegal, offensive, or malicious content to the public gallery features.</p>
+            </div>
+        </div>
+    </main>
+    
+    <div class="footer">
+        <div class="footer-links">
+             <button onclick="showZone('faqZone')" data-lang-key="footerFaq">FAQ</button> |
+            <button onclick="showZone('privacyZone')" data-lang-key="footerPrivacy">Privacy Policy</button> |
+            <button onclick="showZone('termsZone')" data-lang-key="footerTerms">Terms of Service</button>
+        </div>
+        <p data-lang-key="footerText" style="margin-left: 15px;">© 2025 EX Studio. All rights reserved.</p>
+    </div>
+    
+    <div id="imageModal" class="modal-overlay hidden">
+        <button class="modal-close" onclick="closeModal()" aria-label="Close modal">←</button>
+        <div class="modal-box">
+            <img class="modal-content" id="modalImageSrc">
+            <div id="imageInfo" class="image-info hidden">
+            </div>
+        </div>
+    </div>
+
+    <div id="userProfileModal" class="modal-overlay hidden">
+        <button class="modal-close" onclick="closeUserProfileModal()" aria-label="Close profile modal">←</button>
+        <div class="modal-box profile-modal-box">
+            <p>Loading profile...</p>
+        </div>
+    </div>
+
+    <div id="customAlertModal" class="modal-overlay hidden" onclick="closeCustomAlert(event)">
+        <div class="modal-box alert-modal-box">
+            <h3 id="customAlertTitle" data-lang-key="alertTitleDefault">Notification</h3>
+            <p id="customAlertMessage">Message will appear here.</p>
+            <button id="customAlertCloseBtn" onclick="closeCustomAlert(event)">OK</button>
+        </div>
+    </div>
+
+    <div id="propertiesModal" class="modal-overlay hidden" onclick="closePropertiesModal(event)">
+        <div class="modal-box alert-modal-box">
+            <h3 data-lang-key="propertiesTitle">Image Properties</h3>
+            <div id="propertiesContent" class="properties-content">
+                </div>
+            <button id="propertiesCloseBtn" onclick="closePropertiesModal(event)">OK</button>
+        </div>
+    </div>
+
+    <div id="galleryContextMenu" class="gallery-context-menu hidden">
+        <button data-action="view">
+            <span class="icon">👁️‍🗨️</span> <span data-lang-key="contextView">View</span>
+        </button>
+        <button data-action="rename">
+            <span class="icon">✏️</span> <span data-lang-key="contextRename">Rename</span>
+        </button>
+        <button data-action="properties">
+            <span class="icon">ℹ️</span> <span data-lang-key="contextProperties">Properties</span>
+        </button>
+        <button data-action="share">
+            <span class="icon">🔗</span> <span data-lang-key="contextShare">Share</span>
+        </button>
+        <button data-action="download">
+            <span class="icon">📥</span> <span data-lang-key="contextDownload">Download</span>
+        </button>
+        <button data-action="delete" class="danger">
+            <span class="icon">🗑️</span> <span data-lang-key="contextDelete">Delete</span>
+        </button>
+    </div>
+
+    <div id="asyncModal" class="modal-overlay hidden" onclick="closeAsyncModal(false)">
+        <div class="modal-box alert-modal-box" onclick="event.stopPropagation()">
+            <h3 id="asyncModalTitle">Başlıq</h3>
+            <p id="asyncModalMessage" style="margin-bottom: 20px;">Mesaj</p>
+            
+            <input type="text" id="asyncModalInput" class="async-modal-input hidden" placeholder="">
+            
+            <div class="async-modal-actions">
+                <button id="asyncModalCancel" class="async-modal-btn async-btn-cancel" onclick="closeAsyncModal(false)">Ləğv et</button>
+                <button id="asyncModalConfirm" class="async-modal-btn async-btn-confirm" onclick="closeAsyncModal(true)">Təsdiq et</button>
+            </div>
+        </div>
+    </div>
+    <script>
+  // Service worker aktivləşməsi
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(() => console.log('✅ EX Studio is ready for offline use.'))
+      .catch(err => console.log('Service Worker error:', err));
+  }
+
+  // PWA "Install" event-i üçün
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    
+    // Install düyməsini yalnız mobil cihazlarda göstər
+    if (window.innerWidth <= 768) {
+      const installBtn = document.createElement('button');
+      installBtn.textContent = '📲 Install EX Studio';
+      installBtn.className = 'install-btn';
+      document.body.appendChild(installBtn);
+      
+      installBtn.addEventListener('click', async () => {
+        installBtn.remove();
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            console.log('✅ App installed');
+          }
+          deferredPrompt = null;
+        }
+      });
+      
+      // 8 saniyədən sonra düyməni avtomatik gizlət
+      setTimeout(() => {
+        if (installBtn.parentNode) {
+          installBtn.remove();
+        }
+      }, 8000);
+    }
+  });
+</script>
+
+<div id="offlineBanner" class="offline-banner hidden" data-lang-key="alertOffline">
+  ⚠️ You are offline. Some features may not work.
+</div>
+<div id="onlineBanner" class="online-banner hidden" data-lang-key="alertOnline">
+  ✅ You are back online.
+</div>
+
+<script>
+  const offlineBanner = document.getElementById('offlineBanner');
+  const onlineBanner = document.getElementById('onlineBanner');
+
+  let hasBeenOffline = false;
+
+  function showBanner(banner) {
+    banner.classList.remove('hidden');
+    setTimeout(() => banner.classList.add('hidden'), 3000);
+  }
+
+  function updateNetworkStatus() {
+    if (navigator.onLine) {
+      
+      if (hasBeenOffline) {
+        showBanner(onlineBanner);
+        hasBeenOffline = false;
+      }
+      offlineBanner.classList.add('hidden');
+    } else {
+      hasBeenOffline = true;
+      offlineBanner.classList.remove('hidden');
+    }
+  }
+
+  if (!navigator.onLine) {
+    offlineBanner.classList.remove('hidden');
+    hasBeenOffline = true;
+  }
+
+  window.addEventListener('online', updateNetworkStatus);
+  window.addEventListener('offline', updateNetworkStatus);
+</script>
+  <div id="compareModal" class="modal-overlay hidden">
+    <div class="modal-box compare-modal-box">
+        <h3 data-lang-key="compareTitle">✨ Before & After</h3>
+        
+        <div class="compare-viewer" id="compareViewer">
+            <div class="compare-image original">
+                <img id="compareImgOriginal" src="" alt="Original">
+                <span class="compare-label" data-lang-key="compareOriginal">Original</span>
+            </div>
+            
+            <div class="compare-image result" id="compareResultOverlay">
+                <img id="compareImgResult" src="" alt="Result">
+                <span class="compare-label" data-lang-key="compareResult">Result</span>
+            </div>
+            
+            <div class="compare-slider-handle" id="compareHandle">
+                <div class="handle-line"></div>
+                <div class="handle-circle">↔</div>
+            </div>
+            
+            <input type="range" min="0" max="100" value="50" class="compare-range" id="compareRange" oninput="updateCompareSlider(this.value)">
+        </div>
+
+        <div class="compare-stats">
+            <p id="compareSavingsText" style="font-size: 1.2em; color: #00ff00; font-weight: bold;"></p>
+            <p id="compareSizesText" style="opacity: 0.8; font-size: 0.9em;"></p>
+        </div>
+
+        <button onclick="closeCompareModal()" class="async-modal-btn async-btn-confirm" data-lang-key="compareClose">Close & Save</button>
+    </div>
+</div>
+    <div id="cookieBanner" class="cookie-banner hidden">
+        <p data-lang-key="cookieMessage">We use cookies to improve your experience and analyze traffic. By using our site, you agree to our Privacy Policy.</p>
+        <div class="cookie-actions">
+            <button id="cookieAcceptBtn" onclick="acceptCookies()" data-lang-key="cookieAccept">Accept</button>
+        </div>
+    </div>
+    <script src="script.js?v=1.0.17"></script> 
+</body>
+</html>

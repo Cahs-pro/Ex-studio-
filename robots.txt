@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /profile/
+Disallow: /gallery/
+Disallow: /editor/
+Disallow: /feedback/
+
+# AdSense bot
+User-agent: Mediapartners-Google
+Allow: /
+
+# Adsbot
+User-agent: AdsBot-Google
+Allow: /
+
+Sitemap: https://ex-studio.netlify.app/sitemap.xml
